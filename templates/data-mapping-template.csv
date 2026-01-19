@@ -1,0 +1,30 @@
+Object Type,HubSpot Field,Label,Type,Field Type,Group,Description,Required,Source Field,Transformation,Notes
+contacts,email,Email,string,text,contactinformation,Contact's email address,Yes,,,Primary identifier
+contacts,firstname,First Name,string,text,contactinformation,Contact's first name,No,,,
+contacts,lastname,Last Name,string,text,contactinformation,Contact's last name,No,,,
+contacts,phone,Phone Number,string,text,contactinformation,Contact's phone number,No,,,
+contacts,company,Company Name,string,text,contactinformation,Company name for the contact,No,,,
+contacts,jobtitle,Job Title,string,text,contactinformation,Contact's job title,No,,,
+contacts,lifecyclestage,Lifecycle Stage,enumeration,select,contactinformation,The contact's lifecycle stage,No,,,Values: subscriber|lead|marketingqualifiedlead|salesqualifiedlead|opportunity|customer|evangelist|other
+contacts,hs_lead_status,Lead Status,enumeration,select,contactinformation,The contact's lead status,No,,,
+companies,name,Company Name,string,text,companyinformation,Company name,Yes,,,Primary identifier
+companies,domain,Company Domain,string,text,companyinformation,Company domain name,No,,,
+companies,website,Website URL,string,text,companyinformation,Company website URL,No,,,
+companies,phone,Phone Number,string,text,companyinformation,Company phone number,No,,,
+companies,industry,Industry,enumeration,select,companyinformation,Company industry,No,,,
+companies,numberofemployees,Number of Employees,number,number,companyinformation,Total employees,No,,,
+companies,annualrevenue,Annual Revenue,number,number,companyinformation,Annual company revenue,No,,,
+companies,city,City,string,text,companyinformation,Company city,No,,,
+companies,state,State/Region,string,text,companyinformation,Company state or region,No,,,
+companies,country,Country,string,text,companyinformation,Company country,No,,,
+deals,dealname,Deal Name,string,text,dealinformation,Name of the deal,Yes,,,
+deals,amount,Amount,number,number,dealinformation,Deal amount,No,,,
+deals,dealstage,Deal Stage,enumeration,select,dealinformation,Current deal stage,No,,,Pipeline-specific values
+deals,pipeline,Pipeline,enumeration,select,dealinformation,Deal pipeline,No,,,
+deals,closedate,Close Date,date,date,dealinformation,Expected close date,No,,,Format: YYYY-MM-DD
+deals,hs_priority,Priority,enumeration,select,dealinformation,Deal priority,No,,,Values: low|medium|high
+tickets,subject,Ticket Name,string,text,ticketinformation,Ticket subject,Yes,,,
+tickets,content,Ticket Description,string,textarea,ticketinformation,Ticket description,No,,,
+tickets,hs_pipeline,Pipeline,enumeration,select,ticketinformation,Ticket pipeline,No,,,
+tickets,hs_pipeline_stage,Ticket Status,enumeration,select,ticketinformation,Current ticket status,No,,,Pipeline-specific values
+tickets,hs_ticket_priority,Priority,enumeration,select,ticketinformation,Ticket priority,No,,,Values: LOW|MEDIUM|HIGH

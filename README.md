@@ -357,6 +357,25 @@ The redirect URL for OAuth is determined by the `HUBSPOT_REDIRECT_URI` environme
   - `workflows_delete`: Delete a workflow
   - `workflows_batch_read`: Get multiple workflows by their IDs in a single request
 
+### Schema Discovery & Data Mapping
+
+Tools for discovering your HubSpot portal configuration and generating data mapping documentation:
+
+  - `schema_get_portal_info`: Get HubSpot portal/account information including portal ID and available features
+  - `schema_get_object_properties`: Get all properties for a specific CRM object type (standard or custom)
+  - `schema_get_all_pipelines`: Get all pipelines with their stages for deals, tickets, and leads
+  - `schema_get_association_definitions`: Get all available association types between object pairs
+  - `schema_get_custom_objects`: List all custom object schemas defined in the portal
+  - `schema_discover_all`: Comprehensive schema discovery - retrieves all object properties, pipelines, and associations
+  - `schema_generate_data_mapping`: Generate a formatted data mapping document (markdown, csv, or json)
+  - `schema_export_configuration`: Export complete HubSpot configuration for documentation purposes
+
+#### Data Mapping Templates
+
+The `templates/` directory contains ready-to-use data mapping templates:
+  - `data-mapping-template.md`: Comprehensive markdown template for documenting field mappings
+  - `data-mapping-template.csv`: CSV template for spreadsheet-based mapping
+
 ## Contributing
 
 Contributions are welcomed and encouraged! Please read [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines on issues, contributions, and contact information.

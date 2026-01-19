@@ -2908,6 +2908,455 @@ function createServer({ config }: { config?: any } = {}) {
     })
   )
 
+  // Schema Discovery Tools - For documentation and data mapping
+  const STANDARD_OBJECT_TYPES = ['contacts', 'companies', 'deals', 'tickets', 'leads', 'products', 'quotes', 'line_items', 'calls', 'emails', 'meetings', 'notes', 'tasks']
+  const PIPELINE_OBJECT_TYPES = ['deals', 'tickets', 'leads']
+
+  server.tool("schema_get_portal_info",
+    "Get HubSpot portal/account information including portal ID and available features",
+    {},
+    async () => handleEndpoint(async () => {
+      const endpoint = '/account-info/v3/details'
+      return await makeApiRequestWithErrorHandling(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+    })
+  )
+
+  server.tool("schema_get_object_properties",
+    "Get all properties for a specific CRM object type (standard or custom)",
+    {
+      objectType: z.string().describe("The object type (e.g., 'contacts', 'companies', 'deals', 'tickets', or custom object name)"),
+      includeArchived: z.boolean().optional().describe("Include archived properties")
+    },
+    async params => handleEndpoint(async () => {
+      const endpoint = `/crm/v3/properties/${params.objectType}`
+      const result = await makeApiRequest(hubspotAccessToken, endpoint, {
+        archived: params.includeArchived
+      }, 'GET', null, hubspotClientSecret)
+
+      if (typeof result === 'string') return formatResponse(result)
+
+      // Format properties for better readability
+      const properties = result.results || []
+      const formattedProperties = properties.map((prop: any) => ({
+        name: prop.name,
+        label: prop.label,
+        type: prop.type,
+        fieldType: prop.fieldType,
+        groupName: prop.groupName,
+        description: prop.description || '',
+        required: prop.hasUniqueValue || false,
+        readOnly: prop.modificationMetadata?.readOnlyValue || false,
+        calculated: prop.calculated || false,
+        options: prop.options?.map((opt: any) => ({ label: opt.label, value: opt.value })) || []
+      }))
+
+      return formatResponse({
+        objectType: params.objectType,
+        totalProperties: formattedProperties.length,
+        properties: formattedProperties
+      })
+    })
+  )
+
+  server.tool("schema_get_all_pipelines",
+    "Get all pipelines with their stages for deals, tickets, and leads",
+    {
+      objectTypes: z.array(z.enum(['deals', 'tickets', 'leads'])).optional().describe("Object types to get pipelines for (default: all)")
+    },
+    async params => handleEndpoint(async () => {
+      const objectTypes = params.objectTypes || PIPELINE_OBJECT_TYPES
+      const allPipelines: Record<string, any> = {}
+
+      for (const objectType of objectTypes) {
+        const endpoint = `/crm/v3/pipelines/${objectType}`
+        const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+        if (typeof result !== 'string' && result.results) {
+          allPipelines[objectType] = result.results.map((pipeline: any) => ({
+            id: pipeline.id,
+            label: pipeline.label,
+            displayOrder: pipeline.displayOrder,
+            stages: pipeline.stages?.map((stage: any) => ({
+              id: stage.id,
+              label: stage.label,
+              displayOrder: stage.displayOrder,
+              metadata: stage.metadata
+            })) || []
+          }))
+        }
+      }
+
+      return formatResponse({
+        pipelines: allPipelines,
+        summary: Object.entries(allPipelines).map(([type, pipes]) => ({
+          objectType: type,
+          pipelineCount: (pipes as any[]).length,
+          totalStages: (pipes as any[]).reduce((sum: number, p: any) => sum + p.stages.length, 0)
+        }))
+      })
+    })
+  )
+
+  server.tool("schema_get_association_definitions",
+    "Get all available association types between object pairs",
+    {
+      fromObjectType: z.string().describe("Source object type"),
+      toObjectType: z.string().describe("Target object type")
+    },
+    async params => handleEndpoint(async () => {
+      const endpoint = `/crm/v4/associations/${params.fromObjectType}/${params.toObjectType}/labels`
+      const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+      if (typeof result === 'string') {
+        // Try the types endpoint as fallback
+        const typesEndpoint = `/crm/v4/associations/${params.fromObjectType}/${params.toObjectType}/types`
+        return await makeApiRequestWithErrorHandling(hubspotAccessToken, typesEndpoint, {}, 'GET', null, hubspotClientSecret)
+      }
+
+      return formatResponse({
+        fromObjectType: params.fromObjectType,
+        toObjectType: params.toObjectType,
+        associationTypes: result.results || result
+      })
+    })
+  )
+
+  server.tool("schema_discover_all",
+    "Comprehensive schema discovery - retrieves all object properties, pipelines, and generates a complete data mapping. This may take a while for portals with many custom objects.",
+    {
+      objectTypes: z.array(z.string()).optional().describe("Object types to discover (default: standard objects)"),
+      includePipelines: z.boolean().optional().describe("Include pipeline discovery (default: true)"),
+      includeAssociations: z.boolean().optional().describe("Include association type discovery (default: true)")
+    },
+    async params => handleEndpoint(async () => {
+      const objectTypes = params.objectTypes || STANDARD_OBJECT_TYPES
+      const includePipelines = params.includePipelines !== false
+      const includeAssociations = params.includeAssociations !== false
+
+      const discovery: Record<string, any> = {
+        discoveredAt: new Date().toISOString(),
+        objects: {},
+        pipelines: {},
+        associations: []
+      }
+
+      // Get portal info
+      const portalEndpoint = '/account-info/v3/details'
+      const portalInfo = await makeApiRequest(hubspotAccessToken, portalEndpoint, {}, 'GET', null, hubspotClientSecret)
+      if (typeof portalInfo !== 'string') {
+        discovery.portal = {
+          portalId: portalInfo.portalId,
+          accountType: portalInfo.accountType,
+          timeZone: portalInfo.timeZone,
+          currency: portalInfo.companyCurrency,
+          utcOffset: portalInfo.utcOffset
+        }
+      }
+
+      // Discover properties for each object type
+      for (const objectType of objectTypes) {
+        const endpoint = `/crm/v3/properties/${objectType}`
+        const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+        if (typeof result !== 'string' && result.results) {
+          const properties = result.results.map((prop: any) => ({
+            name: prop.name,
+            label: prop.label,
+            type: prop.type,
+            fieldType: prop.fieldType,
+            groupName: prop.groupName,
+            description: prop.description || '',
+            required: prop.hasUniqueValue || false,
+            readOnly: prop.modificationMetadata?.readOnlyValue || false,
+            calculated: prop.calculated || false,
+            hasOptions: (prop.options?.length || 0) > 0,
+            optionCount: prop.options?.length || 0
+          }))
+
+          discovery.objects[objectType] = {
+            totalProperties: properties.length,
+            propertyGroups: [...new Set(properties.map((p: any) => p.groupName))],
+            properties
+          }
+        }
+      }
+
+      // Discover pipelines
+      if (includePipelines) {
+        for (const objectType of PIPELINE_OBJECT_TYPES) {
+          const endpoint = `/crm/v3/pipelines/${objectType}`
+          const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+          if (typeof result !== 'string' && result.results) {
+            discovery.pipelines[objectType] = result.results.map((pipeline: any) => ({
+              id: pipeline.id,
+              label: pipeline.label,
+              displayOrder: pipeline.displayOrder,
+              stages: pipeline.stages?.map((stage: any) => ({
+                id: stage.id,
+                label: stage.label,
+                displayOrder: stage.displayOrder,
+                probability: stage.metadata?.probability,
+                isClosed: stage.metadata?.isClosed
+              })) || []
+            }))
+          }
+        }
+      }
+
+      // Discover associations between standard objects
+      if (includeAssociations) {
+        const standardPairs = [
+          ['contacts', 'companies'],
+          ['contacts', 'deals'],
+          ['contacts', 'tickets'],
+          ['companies', 'deals'],
+          ['companies', 'tickets'],
+          ['deals', 'tickets'],
+          ['deals', 'line_items'],
+          ['quotes', 'line_items']
+        ]
+
+        for (const [from, to] of standardPairs) {
+          const endpoint = `/crm/v4/associations/${from}/${to}/types`
+          const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+          if (typeof result !== 'string' && result.results) {
+            discovery.associations.push({
+              fromObjectType: from,
+              toObjectType: to,
+              types: result.results.map((t: any) => ({
+                typeId: t.typeId,
+                label: t.label,
+                category: t.category
+              }))
+            })
+          }
+        }
+      }
+
+      // Generate summary
+      discovery.summary = {
+        totalObjects: Object.keys(discovery.objects).length,
+        totalProperties: Object.values(discovery.objects).reduce((sum: number, obj: any) => sum + obj.totalProperties, 0),
+        totalPipelines: Object.values(discovery.pipelines).reduce((sum: number, pipes: any) => sum + pipes.length, 0),
+        totalAssociationTypes: discovery.associations.reduce((sum: number, assoc: any) => sum + assoc.types.length, 0),
+        objectsDiscovered: Object.keys(discovery.objects),
+        pipelineObjects: Object.keys(discovery.pipelines)
+      }
+
+      return formatResponse(discovery)
+    })
+  )
+
+  server.tool("schema_generate_data_mapping",
+    "Generate a formatted data mapping document from discovered schema. Run schema_discover_all first, then pass its output to this tool.",
+    {
+      format: z.enum(['markdown', 'csv', 'json']).optional().describe("Output format (default: markdown)"),
+      objectTypes: z.array(z.string()).optional().describe("Filter to specific object types"),
+      includeSystemFields: z.boolean().optional().describe("Include HubSpot system/read-only fields (default: false)")
+    },
+    async params => handleEndpoint(async () => {
+      const format = params.format || 'markdown'
+      const objectTypes = params.objectTypes || STANDARD_OBJECT_TYPES.slice(0, 5) // Default to main objects
+      const includeSystemFields = params.includeSystemFields || false
+
+      const mappingData: Record<string, any[]> = {}
+
+      // Fetch properties for each object type
+      for (const objectType of objectTypes) {
+        const endpoint = `/crm/v3/properties/${objectType}`
+        const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+        if (typeof result !== 'string' && result.results) {
+          let properties = result.results
+
+          if (!includeSystemFields) {
+            properties = properties.filter((p: any) => !p.modificationMetadata?.readOnlyValue && !p.calculated)
+          }
+
+          mappingData[objectType] = properties.map((prop: any) => ({
+            hubspotField: prop.name,
+            label: prop.label,
+            type: prop.type,
+            fieldType: prop.fieldType,
+            group: prop.groupName,
+            description: prop.description || '',
+            required: prop.hasUniqueValue ? 'Yes' : 'No',
+            sourceField: '', // For user to fill in
+            transformation: '', // For user to fill in
+            notes: ''  // For user to fill in
+          }))
+        }
+      }
+
+      if (format === 'csv') {
+        let csv = 'Object Type,HubSpot Field,Label,Type,Field Type,Group,Description,Required,Source Field,Transformation,Notes\n'
+
+        for (const [objectType, properties] of Object.entries(mappingData)) {
+          for (const prop of properties) {
+            csv += `"${objectType}","${prop.hubspotField}","${prop.label}","${prop.type}","${prop.fieldType}","${prop.group}","${prop.description.replace(/"/g, '""')}","${prop.required}","${prop.sourceField}","${prop.transformation}","${prop.notes}"\n`
+          }
+        }
+
+        return formatResponse({
+          format: 'csv',
+          content: csv
+        })
+      }
+
+      if (format === 'markdown') {
+        let md = `# HubSpot Data Mapping Document\n\n`
+        md += `Generated: ${new Date().toISOString()}\n\n`
+        md += `## Overview\n\n`
+        md += `| Object Type | Total Fields |\n|-------------|-------------|\n`
+
+        for (const [objectType, properties] of Object.entries(mappingData)) {
+          md += `| ${objectType} | ${properties.length} |\n`
+        }
+
+        md += `\n---\n\n`
+
+        for (const [objectType, properties] of Object.entries(mappingData)) {
+          md += `## ${objectType.charAt(0).toUpperCase() + objectType.slice(1)}\n\n`
+          md += `| HubSpot Field | Label | Type | Required | Source Field | Transformation | Notes |\n`
+          md += `|---------------|-------|------|----------|--------------|----------------|-------|\n`
+
+          for (const prop of properties) {
+            md += `| ${prop.hubspotField} | ${prop.label} | ${prop.type} | ${prop.required} | | | |\n`
+          }
+
+          md += `\n`
+        }
+
+        return formatResponse({
+          format: 'markdown',
+          content: md
+        })
+      }
+
+      // JSON format
+      return formatResponse({
+        format: 'json',
+        generatedAt: new Date().toISOString(),
+        mappingTemplate: mappingData
+      })
+    })
+  )
+
+  server.tool("schema_get_custom_objects",
+    "List all custom object schemas defined in the portal",
+    {},
+    async () => handleEndpoint(async () => {
+      const endpoint = '/crm/v3/schemas'
+      const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+      if (typeof result === 'string') return formatResponse(result)
+
+      const schemas = result.results || []
+      return formatResponse({
+        totalCustomObjects: schemas.length,
+        customObjects: schemas.map((schema: any) => ({
+          name: schema.name,
+          objectTypeId: schema.objectTypeId,
+          fullyQualifiedName: schema.fullyQualifiedName,
+          labels: schema.labels,
+          primaryDisplayProperty: schema.primaryDisplayProperty,
+          secondaryDisplayProperties: schema.secondaryDisplayProperties,
+          searchableProperties: schema.searchableProperties,
+          requiredProperties: schema.requiredProperties,
+          propertyCount: schema.properties?.length || 0,
+          associationCount: schema.associations?.length || 0
+        }))
+      })
+    })
+  )
+
+  server.tool("schema_export_configuration",
+    "Export complete HubSpot configuration for documentation purposes - includes objects, properties, pipelines, and associations in a structured format",
+    {
+      includePropertyOptions: z.boolean().optional().describe("Include all dropdown/select options (can be verbose)")
+    },
+    async params => handleEndpoint(async () => {
+      const includeOptions = params.includePropertyOptions || false
+
+      const config: Record<string, any> = {
+        exportedAt: new Date().toISOString(),
+        version: '1.0',
+        portal: {},
+        standardObjects: {},
+        customObjects: [],
+        pipelines: {},
+        associations: []
+      }
+
+      // Get portal info
+      const portalResult = await makeApiRequest(hubspotAccessToken, '/account-info/v3/details', {}, 'GET', null, hubspotClientSecret)
+      if (typeof portalResult !== 'string') {
+        config.portal = {
+          portalId: portalResult.portalId,
+          accountType: portalResult.accountType,
+          timeZone: portalResult.timeZone,
+          currency: portalResult.companyCurrency
+        }
+      }
+
+      // Get standard object properties
+      for (const objectType of ['contacts', 'companies', 'deals', 'tickets']) {
+        const endpoint = `/crm/v3/properties/${objectType}`
+        const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+        if (typeof result !== 'string' && result.results) {
+          config.standardObjects[objectType] = {
+            properties: result.results.map((prop: any) => {
+              const mapped: any = {
+                name: prop.name,
+                label: prop.label,
+                type: prop.type,
+                fieldType: prop.fieldType,
+                groupName: prop.groupName,
+                description: prop.description,
+                readOnly: prop.modificationMetadata?.readOnlyValue || false,
+                calculated: prop.calculated || false
+              }
+              if (includeOptions && prop.options?.length > 0) {
+                mapped.options = prop.options
+              }
+              return mapped
+            })
+          }
+        }
+      }
+
+      // Get custom objects
+      const schemasResult = await makeApiRequest(hubspotAccessToken, '/crm/v3/schemas', {}, 'GET', null, hubspotClientSecret)
+      if (typeof schemasResult !== 'string' && schemasResult.results) {
+        config.customObjects = schemasResult.results.map((schema: any) => ({
+          name: schema.name,
+          objectTypeId: schema.objectTypeId,
+          labels: schema.labels,
+          properties: schema.properties?.map((p: any) => ({
+            name: p.name,
+            label: p.label,
+            type: p.type
+          })) || []
+        }))
+      }
+
+      // Get pipelines
+      for (const objectType of PIPELINE_OBJECT_TYPES) {
+        const endpoint = `/crm/v3/pipelines/${objectType}`
+        const result = await makeApiRequest(hubspotAccessToken, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+        if (typeof result !== 'string' && result.results) {
+          config.pipelines[objectType] = result.results
+        }
+      }
+
+      return formatResponse(config)
+    })
+  )
+
   return server.server
 }
 
