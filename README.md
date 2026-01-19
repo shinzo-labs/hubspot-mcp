@@ -372,9 +372,10 @@ Tools for discovering your HubSpot portal configuration and generating data mapp
 
 #### Data Mapping Templates
 
-The `templates/` directory contains ready-to-use data mapping templates:
+The `templates/` directory contains ready-to-use templates:
   - `data-mapping-template.md`: Comprehensive markdown template for documenting field mappings
   - `data-mapping-template.csv`: CSV template for spreadsheet-based mapping
+  - `api-creation-guide.md`: Complete guide for creating HubSpot records via API with field references, examples, and association mappings
 
 ## Contributing
 
