@@ -124,6 +124,7 @@ const FORMS = [
   {
     name: "Simply Seated - Product Inquiry",
     formType: "hubspot",
+    targetObjectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -154,6 +155,7 @@ const FORMS = [
   {
     name: "Simply Seated - Contact Us",
     formType: "hubspot",
+    targetObjectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -180,6 +182,7 @@ const FORMS = [
   {
     name: "Simply Seated - Event Design & Styling",
     formType: "hubspot",
+    targetObjectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -213,6 +216,7 @@ const FORMS = [
   {
     name: "Simply Seated - Exhibitions",
     formType: "hubspot",
+    targetObjectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -243,6 +247,7 @@ const FORMS = [
   {
     name: "Simply Seated - Print & Signage",
     formType: "hubspot",
+    targetObjectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -271,6 +276,7 @@ const FORMS = [
   {
     name: "Simply Seated - Draping",
     formType: "hubspot",
+    targetObjectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
