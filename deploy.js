@@ -91,6 +91,7 @@ Summary:
   Forms:             ${results.forms.created} created, ${results.forms.existed} existed, ${results.forms.errors} errors
   Workflows:         ${results.workflows.created} created, ${results.workflows.existed} existed, ${results.workflows.errors} errors
   Association Labels: ${results.associationLabels.created} created, ${results.associationLabels.existed} existed, ${results.associationLabels.errors} errors
+  Lists:             ${results.lists.created} created, ${results.lists.existed} existed, ${results.lists.errors} errors
 
   Time: ${elapsed}s
 `);

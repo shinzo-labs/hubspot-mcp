@@ -31,6 +31,9 @@ export default {
       { name: "alliance_checks", label: "Alliance - Check Stages" },
       { name: "alliance_handover", label: "Alliance - Handover" },
     ],
+    tickets: [
+      { name: "alliance_support", label: "Alliance - Support Details" },
+    ],
   },
 
   // ==========================================================================
@@ -342,6 +345,60 @@ export default {
       // Pipedrive Migration
       { name: "pipedrive_deal_id", label: "Pipedrive Deal ID", type: "string", fieldType: "text", groupName: "alliance_brokerage", description: "Original Pipedrive deal ID" },
     ],
+    tickets: [
+      // Request Type
+      {
+        name: "request_type",
+        label: "Request Type",
+        type: "enumeration",
+        fieldType: "select",
+        groupName: "alliance_support",
+        description: "Category of support request",
+        options: [
+          { label: "Payment Query", value: "payment_query", hidden: false, displayOrder: 0 },
+          { label: "Vehicle Issue", value: "vehicle_issue", hidden: false, displayOrder: 1 },
+          { label: "Insurance Claim", value: "insurance_claim", hidden: false, displayOrder: 2 },
+          { label: "Service Booking", value: "service_booking", hidden: false, displayOrder: 3 },
+          { label: "Fuel Card Issue", value: "fuel_card_issue", hidden: false, displayOrder: 4 },
+          { label: "Payout Request", value: "payout_request", hidden: false, displayOrder: 5 },
+          { label: "Lease Extension", value: "lease_extension", hidden: false, displayOrder: 6 },
+          { label: "General Inquiry", value: "general_inquiry", hidden: false, displayOrder: 7 },
+        ],
+      },
+      {
+        name: "support_priority",
+        label: "Priority",
+        type: "enumeration",
+        fieldType: "select",
+        groupName: "alliance_support",
+        description: "Urgency of the request",
+        options: [
+          { label: "Low", value: "low", hidden: false, displayOrder: 0 },
+          { label: "Medium", value: "medium", hidden: false, displayOrder: 1 },
+          { label: "High", value: "high", hidden: false, displayOrder: 2 },
+          { label: "Urgent", value: "urgent", hidden: false, displayOrder: 3 },
+        ],
+      },
+      { name: "vehicle_rego", label: "Vehicle Registration", type: "string", fieldType: "text", groupName: "alliance_support", description: "Registration of related vehicle" },
+      { name: "lease_id", label: "Lease ID", type: "string", fieldType: "text", groupName: "alliance_support", description: "Related lease/deal ID" },
+      {
+        name: "resolution_type",
+        label: "Resolution Type",
+        type: "enumeration",
+        fieldType: "select",
+        groupName: "alliance_support",
+        description: "How the issue was resolved",
+        options: [
+          { label: "Resolved - Phone", value: "resolved_phone", hidden: false, displayOrder: 0 },
+          { label: "Resolved - Email", value: "resolved_email", hidden: false, displayOrder: 1 },
+          { label: "Escalated", value: "escalated", hidden: false, displayOrder: 2 },
+          { label: "Third Party Referral", value: "third_party", hidden: false, displayOrder: 3 },
+          { label: "No Action Required", value: "no_action", hidden: false, displayOrder: 4 },
+        ],
+      },
+      { name: "first_response_time", label: "First Response Time (mins)", type: "number", fieldType: "number", groupName: "alliance_support", description: "Time to first response" },
+      { name: "resolution_time", label: "Resolution Time (mins)", type: "number", fieldType: "number", groupName: "alliance_support", description: "Time to resolution" },
+    ],
   },
 
   // ==========================================================================
@@ -388,6 +445,20 @@ export default {
           { label: "Delivery Scheduled", displayOrder: 4, metadata: { probability: "0.98" } },
           { label: "Delivered", displayOrder: 5, metadata: { probability: "1.0", isClosed: "true" } },
           { label: "Cancelled", displayOrder: 6, metadata: { probability: "0.0", isClosed: "true" } },
+        ],
+      },
+    ],
+    tickets: [
+      {
+        label: "Support Pipeline",
+        displayOrder: 0,
+        stages: [
+          { label: "New Request", displayOrder: 0, metadata: { ticketState: "OPEN" } },
+          { label: "In Progress", displayOrder: 1, metadata: { ticketState: "OPEN" } },
+          { label: "Waiting on Customer", displayOrder: 2, metadata: { ticketState: "OPEN" } },
+          { label: "Waiting on Third Party", displayOrder: 3, metadata: { ticketState: "OPEN" } },
+          { label: "Resolved", displayOrder: 4, metadata: { ticketState: "CLOSED" } },
+          { label: "Closed", displayOrder: 5, metadata: { ticketState: "CLOSED" } },
         ],
       },
     ],
@@ -467,5 +538,155 @@ export default {
     { fromObjectType: "deals", toObjectType: "contacts", name: "secondary_driver", label: "Secondary Driver" },
     { fromObjectType: "deals", toObjectType: "companies", name: "employer", label: "Employer" },
     { fromObjectType: "deals", toObjectType: "companies", name: "dealer", label: "Dealer" },
+  ],
+
+  // ==========================================================================
+  // LISTS (Dynamic lists for segmentation)
+  // ==========================================================================
+  lists: [
+    // Lead Segmentation
+    {
+      name: "AL - Eligible Leads",
+      objectTypeId: "0-1", // contacts
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "eligibility_status",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_ANY_OF",
+              values: ["eligible", "conditionally_eligible"]
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
+    {
+      name: "AL - Website Calculator Leads",
+      objectTypeId: "0-1",
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "lead_source",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_ANY_OF",
+              values: ["website_calculator"]
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
+    // Deal Segmentation
+    {
+      name: "AL - Pending Credit Check",
+      objectTypeId: "0-3", // deals
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "credit_check_complete",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_ANY_OF",
+              values: ["false"]
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
+    {
+      name: "AL - Finance Approved",
+      objectTypeId: "0-3",
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "finance_approved",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_ANY_OF",
+              values: ["true"]
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
+    // Employer/Company Segmentation
+    {
+      name: "AL - Active Employer Agreements",
+      objectTypeId: "0-2", // companies
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "agreement_status",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_ANY_OF",
+              values: ["active_agreement"]
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
+    {
+      name: "AL - B2B Prospects",
+      objectTypeId: "0-2",
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "agreement_status",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_ANY_OF",
+              values: ["no_agreement", "in_discussion", "agreement_pending"]
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
+    // Ticket Segmentation
+    {
+      name: "AL - Open Support Tickets",
+      objectTypeId: "0-5", // tickets
+      filterBranch: {
+        filterBranchType: "AND",
+        filterBranchOperator: "AND",
+        filters: [
+          {
+            filterType: "PROPERTY",
+            property: "hs_pipeline_stage",
+            operation: {
+              operationType: "ENUMERATION",
+              operator: "IS_NOT_ANY_OF",
+              values: ["resolved", "closed"] // These will need to be replaced with actual stage IDs
+            }
+          }
+        ]
+      },
+      dynamic: true
+    },
   ],
 };
