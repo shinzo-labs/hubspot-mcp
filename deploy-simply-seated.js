@@ -4,8 +4,6 @@
  * Deploys property groups, custom properties, and pipelines
  */
 
-import 'dotenv/config';
-
 const ACCESS_TOKEN = process.env.HUBSPOT_ACCESS_TOKEN;
 const BASE_URL = 'https://api.hubapi.com';
 
