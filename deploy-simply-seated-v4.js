@@ -118,13 +118,12 @@ const EVENT_TYPE_UPDATE = {
 };
 
 // ============================================================================
-// FORMS CONFIGURATION
+// FORMS CONFIGURATION - Each field needs objectTypeId: "0-1" for contacts
 // ============================================================================
 const FORMS = [
   {
     name: "Simply Seated - Product Inquiry",
     formType: "hubspot",
-    objectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -138,15 +137,11 @@ const FORMS = [
         groupType: "default_group",
         richTextType: "text",
         fields: [
-          { name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
-          { name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
-          { name: "email", label: "Email", fieldType: "single_line_text", required: true },
-          { name: "phone", label: "Phone", fieldType: "phone", required: true },
-          { name: "event_location", label: "Event Address", fieldType: "single_line_text", required: true },
-          { name: "event_start_date", label: "Event Date", fieldType: "date", required: true },
-          { name: "event_state", label: "State", fieldType: "dropdown", required: true },
-          { name: "event_type", label: "Event Type", fieldType: "dropdown", required: true },
-          { name: "form_submission_notes", label: "Message", fieldType: "multi_line_text", required: false },
+          { objectTypeId: "0-1", name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "email", label: "Email", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "phone", label: "Phone", fieldType: "phone", required: true },
+          { objectTypeId: "0-1", name: "message", label: "Message", fieldType: "multi_line_text", required: false },
         ]
       }
     ],
@@ -155,7 +150,6 @@ const FORMS = [
   {
     name: "Simply Seated - Contact Us",
     formType: "hubspot",
-    objectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -169,11 +163,11 @@ const FORMS = [
         groupType: "default_group",
         richTextType: "text",
         fields: [
-          { name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
-          { name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
-          { name: "email", label: "Email", fieldType: "single_line_text", required: true },
-          { name: "phone", label: "Phone", fieldType: "phone", required: true },
-          { name: "form_submission_notes", label: "Message", fieldType: "multi_line_text", required: true },
+          { objectTypeId: "0-1", name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "email", label: "Email", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "phone", label: "Phone", fieldType: "phone", required: true },
+          { objectTypeId: "0-1", name: "message", label: "Message", fieldType: "multi_line_text", required: true },
         ]
       }
     ],
@@ -182,7 +176,6 @@ const FORMS = [
   {
     name: "Simply Seated - Event Design & Styling",
     formType: "hubspot",
-    objectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -196,18 +189,12 @@ const FORMS = [
         groupType: "default_group",
         richTextType: "text",
         fields: [
-          { name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
-          { name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
-          { name: "email", label: "Email", fieldType: "single_line_text", required: true },
-          { name: "phone", label: "Phone", fieldType: "phone", required: true },
-          { name: "company", label: "Company", fieldType: "single_line_text", required: false },
-          { name: "event_location", label: "Event Venue/Address", fieldType: "single_line_text", required: true },
-          { name: "event_start_date", label: "Event Date", fieldType: "date", required: true },
-          { name: "event_type", label: "Event Type", fieldType: "dropdown", required: true },
-          { name: "guest_count", label: "Guest Count", fieldType: "number", required: true },
-          { name: "budget_range", label: "Budget Range", fieldType: "dropdown", required: false },
-          { name: "style_direction", label: "Style/Theme Direction", fieldType: "multi_line_text", required: false },
-          { name: "form_submission_notes", label: "Additional Details", fieldType: "multi_line_text", required: false },
+          { objectTypeId: "0-1", name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "email", label: "Email", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "phone", label: "Phone", fieldType: "phone", required: true },
+          { objectTypeId: "0-1", name: "company", label: "Company", fieldType: "single_line_text", required: false },
+          { objectTypeId: "0-1", name: "message", label: "Event Details", fieldType: "multi_line_text", required: true },
         ]
       }
     ],
@@ -216,7 +203,6 @@ const FORMS = [
   {
     name: "Simply Seated - Exhibitions",
     formType: "hubspot",
-    objectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -230,15 +216,12 @@ const FORMS = [
         groupType: "default_group",
         richTextType: "text",
         fields: [
-          { name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
-          { name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
-          { name: "email", label: "Email", fieldType: "single_line_text", required: true },
-          { name: "phone", label: "Phone", fieldType: "phone", required: true },
-          { name: "company", label: "Company/Brand", fieldType: "single_line_text", required: true },
-          { name: "event_location", label: "Exhibition Venue", fieldType: "single_line_text", required: true },
-          { name: "event_start_date", label: "Event Start Date", fieldType: "date", required: true },
-          { name: "event_end_date", label: "Event End Date", fieldType: "date", required: true },
-          { name: "form_submission_notes", label: "Project Brief", fieldType: "multi_line_text", required: false },
+          { objectTypeId: "0-1", name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "email", label: "Email", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "phone", label: "Phone", fieldType: "phone", required: true },
+          { objectTypeId: "0-1", name: "company", label: "Company/Brand", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "message", label: "Project Brief", fieldType: "multi_line_text", required: false },
         ]
       }
     ],
@@ -247,7 +230,6 @@ const FORMS = [
   {
     name: "Simply Seated - Print & Signage",
     formType: "hubspot",
-    objectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -261,13 +243,12 @@ const FORMS = [
         groupType: "default_group",
         richTextType: "text",
         fields: [
-          { name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
-          { name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
-          { name: "email", label: "Email", fieldType: "single_line_text", required: true },
-          { name: "phone", label: "Phone", fieldType: "phone", required: true },
-          { name: "company", label: "Company", fieldType: "single_line_text", required: false },
-          { name: "event_start_date", label: "Required By Date", fieldType: "date", required: true },
-          { name: "form_submission_notes", label: "Project Details", fieldType: "multi_line_text", required: true },
+          { objectTypeId: "0-1", name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "email", label: "Email", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "phone", label: "Phone", fieldType: "phone", required: true },
+          { objectTypeId: "0-1", name: "company", label: "Company", fieldType: "single_line_text", required: false },
+          { objectTypeId: "0-1", name: "message", label: "Project Details", fieldType: "multi_line_text", required: true },
         ]
       }
     ],
@@ -276,7 +257,6 @@ const FORMS = [
   {
     name: "Simply Seated - Draping",
     formType: "hubspot",
-    objectTypeId: "0-1",
     configuration: {
       language: "en",
       createNewContactForNewEmail: true,
@@ -290,14 +270,11 @@ const FORMS = [
         groupType: "default_group",
         richTextType: "text",
         fields: [
-          { name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
-          { name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
-          { name: "email", label: "Email", fieldType: "single_line_text", required: true },
-          { name: "phone", label: "Phone", fieldType: "phone", required: true },
-          { name: "event_location", label: "Venue/Address", fieldType: "single_line_text", required: true },
-          { name: "event_start_date", label: "Event Date", fieldType: "date", required: true },
-          { name: "event_type", label: "Event Type", fieldType: "dropdown", required: true },
-          { name: "form_submission_notes", label: "Draping Requirements", fieldType: "multi_line_text", required: false },
+          { objectTypeId: "0-1", name: "firstname", label: "First Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "lastname", label: "Last Name", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "email", label: "Email", fieldType: "single_line_text", required: true },
+          { objectTypeId: "0-1", name: "phone", label: "Phone", fieldType: "phone", required: true },
+          { objectTypeId: "0-1", name: "message", label: "Draping Requirements", fieldType: "multi_line_text", required: true },
         ]
       }
     ],
