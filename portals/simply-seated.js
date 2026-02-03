@@ -6,9 +6,9 @@
  * Migrated from Wueyo system
  */
 
-const { BOOL_OPTIONS } = require('../lib/hubspot-deploy');
+import { BOOL_OPTIONS } from '../lib/hubspot-deploy.js';
 
-module.exports = {
+export default {
   portalName: "Simply Seated",
   portalId: "442436033",
 

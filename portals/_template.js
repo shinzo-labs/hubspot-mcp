@@ -8,9 +8,9 @@
  *   HUBSPOT_ACCESS_TOKEN="your-token" node deploy.js portals/my-company.js
  */
 
-const { BOOL_OPTIONS } = require('../lib/hubspot-deploy');
+import { BOOL_OPTIONS } from '../lib/hubspot-deploy.js';
 
-module.exports = {
+export default {
   // Portal identification
   portalName: "My Company",
   portalId: "123456789",  // Optional, for reference

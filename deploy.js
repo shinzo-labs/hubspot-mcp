@@ -10,8 +10,13 @@
  *   source .env && node deploy.js portals/simply-seated.js
  */
 
-const path = require('path');
-const { deployPortal } = require('./lib/hubspot-deploy');
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+import { deployPortal } from './lib/hubspot-deploy.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const ACCESS_TOKEN = process.env.HUBSPOT_ACCESS_TOKEN;
 
@@ -34,7 +39,6 @@ if (!configPath) {
   console.error('');
   console.error('Available portal configurations:');
 
-  const fs = require('fs');
   const portalsDir = path.join(__dirname, 'portals');
   if (fs.existsSync(portalsDir)) {
     const files = fs.readdirSync(portalsDir).filter(f => f.endsWith('.js') && !f.startsWith('_'));
@@ -48,7 +52,8 @@ if (!configPath) {
 let config;
 try {
   const fullPath = path.resolve(configPath);
-  config = require(fullPath);
+  const module = await import(fullPath);
+  config = module.default;
 } catch (err) {
   console.error(`ERROR: Could not load configuration from ${configPath}`);
   console.error(err.message);
