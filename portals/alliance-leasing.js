@@ -438,13 +438,22 @@ export default {
 
   // ==========================================================================
   // WORKFLOWS (created with MANUAL enrollment - configure triggers in UI)
+  // Deal-based workflows (0-3) can be deployed via API
+  // Contact-based workflows (0-1) must be created manually in HubSpot UI
   // ==========================================================================
   workflows: [
     { name: "AL - Closed Won to Handover", objectTypeId: "0-3", description: "Move B2C deal to Handover pipeline when Closed Won" },
-    { name: "AL - Website Lead Routing", objectTypeId: "0-1", description: "Route website leads to available consultants" },
-    { name: "AL - Unknown Employer Routing", objectTypeId: "0-1", description: "Route leads from unknown employers to B2B team" },
     { name: "AL - Credit Check Reminder", objectTypeId: "0-3", description: "Remind consultant to follow up on credit check" },
     { name: "AL - Employer Verification Task", objectTypeId: "0-3", description: "Create task to verify employer eligibility" },
+  ],
+
+  // ==========================================================================
+  // MANUAL WORKFLOWS (create in HubSpot UI - Automation → Workflows)
+  // These contact-based workflows cannot be deployed via API
+  // ==========================================================================
+  manualWorkflows: [
+    { name: "AL - Website Lead Routing", objectType: "contacts", description: "Route website leads to available consultants", trigger: "Contact created from website form" },
+    { name: "AL - Unknown Employer Routing", objectType: "contacts", description: "Route leads from unknown employers to B2B team", trigger: "Contact created AND employer not in system" },
   ],
 
   // ==========================================================================
