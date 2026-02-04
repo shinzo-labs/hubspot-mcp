@@ -1,9 +1,15 @@
 /**
  * Over The Top Roofing HubSpot Portal Configuration
  * Portal Type: Sales Hub Professional
+ * Version: 2.0
  *
  * Roofing services company - Sunshine Coast
  * Migrating from Pipedrive
+ *
+ * KEY ARCHITECTURE (v2.0):
+ * - Company = Business relationships (referral partners, property managers, commercial clients)
+ * - Listings = Property addresses (job sites) - MUST ACTIVATE MANUALLY IN HUBSPOT FIRST
+ * - Deal = The opportunity/job
  */
 
 import { BOOL_OPTIONS } from '../lib/hubspot-deploy.js';
@@ -20,7 +26,8 @@ export default {
       { name: "ott_roofing_contact_info", label: "OTT Roofing - Contact Info", displayOrder: 1 },
     ],
     companies: [
-      { name: "ott_roofing_property_details", label: "OTT Roofing - Property Details", displayOrder: 1 },
+      // Company is now for BUSINESS RELATIONSHIPS, not property addresses
+      { name: "ott_roofing_business_info", label: "OTT Roofing - Business Info", displayOrder: 1 },
     ],
     deals: [
       { name: "ott_roofing_job_details", label: "OTT Roofing - Job Details", displayOrder: 1 },
@@ -93,75 +100,53 @@ export default {
         ],
       },
     ],
+    // Company is now for BUSINESS RELATIONSHIPS (referral partners, property managers, etc.)
     companies: [
-      // Note: In this implementation, Company = Property Address for multi-contact linking
       {
-        name: "property_address",
-        label: "Property Address",
-        type: "string",
-        fieldType: "text",
-        groupName: "ott_roofing_property_details",
-        description: "Full street address of the property",
+        name: "company_type",
+        label: "Company Type",
+        type: "enumeration",
+        fieldType: "select",
+        groupName: "ott_roofing_business_info",
+        description: "Type of business relationship",
         displayOrder: 1,
+        options: [
+          { label: "Referral Partner", value: "referral_partner", hidden: false, displayOrder: 1 },
+          { label: "Property Manager", value: "property_manager", hidden: false, displayOrder: 2 },
+          { label: "Commercial Client", value: "commercial_client", hidden: false, displayOrder: 3 },
+          { label: "Supplier", value: "supplier", hidden: false, displayOrder: 4 },
+          { label: "Body Corporate", value: "body_corporate", hidden: false, displayOrder: 5 },
+          { label: "Builder", value: "builder", hidden: false, displayOrder: 6 },
+          { label: "Real Estate Agency", value: "real_estate_agency", hidden: false, displayOrder: 7 },
+          { label: "Other", value: "other", hidden: false, displayOrder: 8 },
+        ],
       },
       {
-        name: "suburb",
-        label: "Suburb",
-        type: "string",
-        fieldType: "text",
-        groupName: "ott_roofing_property_details",
-        description: "Suburb for geo-targeting campaigns",
+        name: "referral_commission_rate",
+        label: "Referral Commission Rate",
+        type: "number",
+        fieldType: "number",
+        groupName: "ott_roofing_business_info",
+        description: "Percentage commission if applicable",
         displayOrder: 2,
       },
       {
-        name: "postcode",
-        label: "Postcode",
+        name: "primary_contact_name",
+        label: "Primary Contact",
         type: "string",
         fieldType: "text",
-        groupName: "ott_roofing_property_details",
-        description: "Postcode for geo-targeting campaigns",
+        groupName: "ott_roofing_business_info",
+        description: "Main person to contact at this company",
         displayOrder: 3,
       },
       {
-        name: "property_type",
-        label: "Property Type",
-        type: "enumeration",
-        fieldType: "select",
-        groupName: "ott_roofing_property_details",
-        description: "Type of property",
-        displayOrder: 4,
-        options: [
-          { label: "House", value: "house", hidden: false, displayOrder: 1 },
-          { label: "Unit/Townhouse", value: "unit_townhouse", hidden: false, displayOrder: 2 },
-          { label: "Commercial", value: "commercial", hidden: false, displayOrder: 3 },
-          { label: "Other", value: "other", hidden: false, displayOrder: 4 },
-        ],
-      },
-      {
-        name: "roof_type",
-        label: "Roof Type",
-        type: "enumeration",
-        fieldType: "select",
-        groupName: "ott_roofing_property_details",
-        description: "Current roof material type",
-        displayOrder: 5,
-        options: [
-          { label: "Tile - Terracotta", value: "tile_terracotta", hidden: false, displayOrder: 1 },
-          { label: "Tile - Concrete", value: "tile_concrete", hidden: false, displayOrder: 2 },
-          { label: "Metal - Colorbond", value: "metal_colorbond", hidden: false, displayOrder: 3 },
-          { label: "Metal - Other", value: "metal_other", hidden: false, displayOrder: 4 },
-          { label: "Asbestos", value: "asbestos", hidden: false, displayOrder: 5 },
-          { label: "Other", value: "other", hidden: false, displayOrder: 6 },
-        ],
-      },
-      {
-        name: "servicem8_job_number",
-        label: "ServiceM8 Job Number",
+        name: "account_notes",
+        label: "Account Notes",
         type: "string",
-        fieldType: "text",
-        groupName: "ott_roofing_property_details",
-        description: "Integration key - DO NOT EDIT manually. Populated by ServiceM8 integration.",
-        displayOrder: 6,
+        fieldType: "textarea",
+        groupName: "ott_roofing_business_info",
+        description: "Special terms, relationship history",
+        displayOrder: 4,
       },
     ],
     deals: [
@@ -192,6 +177,15 @@ export default {
         description: "Integration key - links HubSpot deal to ServiceM8 job",
         displayOrder: 2,
       },
+      {
+        name: "referral_source_company",
+        label: "Referral Source Company",
+        type: "string",
+        fieldType: "text",
+        groupName: "ott_roofing_job_details",
+        description: "Which company referred this job (if applicable)",
+        displayOrder: 3,
+      },
       // Lead source for deals
       {
         name: "deal_lead_source",
@@ -200,7 +194,7 @@ export default {
         fieldType: "select",
         groupName: "ott_roofing_job_details",
         description: "Source of the lead for this deal",
-        displayOrder: 3,
+        displayOrder: 4,
         options: [
           { label: "Google Ads", value: "google_ads", hidden: false, displayOrder: 1 },
           { label: "Google Organic", value: "google_organic", hidden: false, displayOrder: 2 },
@@ -349,6 +343,7 @@ export default {
     { name: "OTT - Quote Follow-up Sequence", objectTypeId: "0-3", description: "Follow-up sequence after quote sent" },
     { name: "OTT - Deal Won Handover", objectTypeId: "0-3", description: "Handover to operations when deal won" },
     { name: "OTT - Deal Lost Data Capture", objectTypeId: "0-3", description: "Capture data when deal lost" },
+    { name: "OTT - Timing Not Ready to Nurture", objectTypeId: "0-3", description: "Move to nurture pipeline when lost reason is timing" },
   ],
 
   // ==========================================================================
@@ -373,4 +368,52 @@ export default {
     { label: "DIY/Self-Repair", value: "diy_self_repair", displayOrder: 9 },
     { label: "Other", value: "other", displayOrder: 10 },
   ],
+
+  // ==========================================================================
+  // MANUAL CONFIGURATION REQUIRED
+  // These items cannot be deployed via API
+  // ==========================================================================
+  manualConfiguration: {
+    listings: {
+      note: "ACTIVATE LISTINGS OBJECT FIRST: Settings > Data Management > Object Library > Listings > Activate",
+      propertyGroup: "OTT Roofing - Property Details",
+      properties: [
+        { name: "property_address", label: "Property Address", type: "text", description: "Full street address (use as Listing Name)" },
+        { name: "suburb", label: "Suburb", type: "text", description: "For geo-targeting campaigns" },
+        { name: "postcode", label: "Postcode", type: "text", description: "For geo-targeting campaigns" },
+        { name: "property_type", label: "Property Type", type: "dropdown", options: ["House", "Unit/Townhouse", "Commercial", "Other"] },
+        { name: "roof_type", label: "Roof Type", type: "dropdown", options: ["Tile - Terracotta", "Tile - Concrete", "Metal - Colorbond", "Metal - Other", "Asbestos", "Other"] },
+        { name: "servicem8_job_number", label: "ServiceM8 Job Number", type: "text", description: "Integration key" },
+        { name: "last_service_date", label: "Last Service Date", type: "date", description: "When OTT last completed work here" },
+        { name: "previous_work_summary", label: "Previous Work Summary", type: "textarea", description: "Brief history" },
+      ],
+    },
+    calculationProperties: {
+      note: "Calculation properties must be created via UI - API does not support calculation type",
+      properties: [
+        { name: "days_booked_to_attended", label: "Days: Booked to Attended", formula: "site_attended_date - site_visit_booked_date" },
+        { name: "days_attended_to_quote_prepared", label: "Days: Attended to Quote Prepared", formula: "quote_prepared_date - site_attended_date" },
+        { name: "days_quote_prepared_to_sent", label: "Days: Quote Prepared to Sent", formula: "quote_sent_date - quote_prepared_date" },
+        { name: "days_quote_sent_to_accepted", label: "Days: Quote Sent to Accepted", formula: "quote_accepted_date - quote_sent_date" },
+      ],
+    },
+    pipelineStageRequirements: {
+      "Site Visit Booked": ["site_visit_booked_date"],
+      "Quote Sent": ["amount"],
+      "Closed Lost": ["hs_closed_lost_reason"],
+    },
+    teams: [
+      { name: "Management", members: ["Nathan", "Rebecca McColl"] },
+      { name: "Sales", members: ["Jamie", "Mick"] },
+      { name: "Office", members: ["Alicia", "Maddie"] },
+    ],
+    users: [
+      { name: "Nathan", email: "TBD", role: "Super Admin", teams: ["Management"], seat: "paid" },
+      { name: "Rebecca McColl", email: "TBD", role: "Super Admin", teams: ["Management"], seat: "paid" },
+      { name: "Jamie", email: "TBD", role: "Sales User - OTT", teams: ["Sales"], seat: "paid" },
+      { name: "Mick", email: "TBD", role: "Sales User - OTT", teams: ["Sales"], seat: "paid" },
+      { name: "Alicia", email: "TBD", role: "CRM Only - Full", teams: ["Office"], seat: "free" },
+      { name: "Maddie", email: "TBD", role: "CRM Only - Limited", teams: ["Office"], seat: "free" },
+    ],
+  },
 };
