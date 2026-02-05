@@ -155,7 +155,7 @@ portal_switch({ portalName: "alliance" })
 crm_list_objects({ objectType: "contacts" })
 ```
 
-See `templates/.env.example` for a complete configuration template.
+See `.env.example` for a complete configuration template.
 
 ## OAuth Setup
 
