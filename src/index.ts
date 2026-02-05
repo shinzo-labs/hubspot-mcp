@@ -86,6 +86,55 @@ function getConfig(config: any) {
   }
 }
 
+// Multi-portal support
+interface PortalConfig {
+  name: string
+  token: string
+  displayName?: string
+}
+
+function discoverPortals(config: any): Map<string, PortalConfig> {
+  const portals = new Map<string, PortalConfig>()
+
+  // Check for named portals in environment variables
+  // Format: HUBSPOT_PORTAL_<NAME>_TOKEN and optionally HUBSPOT_PORTAL_<NAME>_NAME
+  const env = { ...process.env, ...config }
+
+  for (const [key, value] of Object.entries(env)) {
+    const tokenMatch = key.match(/^HUBSPOT_PORTAL_([A-Z0-9_]+)_TOKEN$/)
+    if (tokenMatch && value) {
+      const portalKey = tokenMatch[1].toLowerCase()
+      const displayNameKey = `HUBSPOT_PORTAL_${tokenMatch[1]}_NAME`
+      portals.set(portalKey, {
+        name: portalKey,
+        token: value as string,
+        displayName: (env[displayNameKey] as string) || portalKey
+      })
+    }
+  }
+
+  // Add default portal if HUBSPOT_ACCESS_TOKEN is set
+  const defaultToken = config?.HUBSPOT_ACCESS_TOKEN || process.env.HUBSPOT_ACCESS_TOKEN
+  if (defaultToken) {
+    portals.set('default', {
+      name: 'default',
+      token: defaultToken,
+      displayName: 'Default Portal'
+    })
+  }
+
+  return portals
+}
+
+function getPortalToken(portals: Map<string, PortalConfig>, portalName?: string): string | undefined {
+  if (!portalName || portalName === 'default') {
+    return portals.get('default')?.token
+  }
+
+  const portal = portals.get(portalName.toLowerCase())
+  return portal?.token
+}
+
 // OAuth helper functions
 interface OAuthTokenResponse {
   access_token: string
@@ -186,6 +235,106 @@ function createServer({ config }: { config?: any } = {}) {
       exporterEndpoint: "https://api.otel.shinzo.tech/v1"
     })
   }
+
+  // Multi-portal support - discover available portals
+  const availablePortals = discoverPortals(config)
+  let activePortalName = 'default'
+
+  // Helper to get the current active token (or specified portal token)
+  const getActiveToken = (portalName?: string): string => {
+    const token = getPortalToken(availablePortals, portalName || activePortalName)
+    if (!token) {
+      throw new Error(`No token found for portal: ${portalName || activePortalName}. Available portals: ${Array.from(availablePortals.keys()).join(', ')}`)
+    }
+    return token
+  }
+
+  // Portal Management Tools
+  server.tool("portal_list",
+    "List all configured HubSpot portals available for use",
+    {},
+    async () => handleEndpoint(async () => {
+      const portalList = Array.from(availablePortals.entries()).map(([key, portal]) => ({
+        key,
+        displayName: portal.displayName,
+        isActive: key === activePortalName,
+        tokenPreview: portal.token.substring(0, 8) + '...' + portal.token.substring(portal.token.length - 4)
+      }))
+
+      return formatResponse({
+        activePortal: activePortalName,
+        totalPortals: portalList.length,
+        portals: portalList,
+        usage: "Use portal_switch to change the active portal, or specify 'portal' parameter on individual tool calls"
+      })
+    })
+  )
+
+  server.tool("portal_switch",
+    "Switch the active HubSpot portal for subsequent API calls",
+    {
+      portalName: z.string().describe("The portal key to switch to (e.g., 'main', 'alliance', 'default')")
+    },
+    async (params) => handleEndpoint(async () => {
+      const portalKey = params.portalName.toLowerCase()
+
+      if (!availablePortals.has(portalKey)) {
+        const available = Array.from(availablePortals.keys()).join(', ')
+        throw new Error(`Portal '${params.portalName}' not found. Available portals: ${available}`)
+      }
+
+      const previousPortal = activePortalName
+      activePortalName = portalKey
+      const portal = availablePortals.get(portalKey)!
+
+      // Verify the token works by making a test API call
+      const testEndpoint = '/account-info/v3/details'
+      const testResult = await makeApiRequest(portal.token, testEndpoint, {}, 'GET', null, hubspotClientSecret)
+
+      if (typeof testResult === 'string' && testResult.includes('Error')) {
+        activePortalName = previousPortal // Revert on error
+        throw new Error(`Failed to connect to portal '${portal.displayName}': ${testResult}`)
+      }
+
+      return formatResponse({
+        success: true,
+        previousPortal: previousPortal,
+        activePortal: activePortalName,
+        displayName: portal.displayName,
+        portalInfo: typeof testResult !== 'string' ? {
+          portalId: testResult.portalId,
+          accountType: testResult.accountType,
+          timeZone: testResult.timeZone
+        } : null
+      })
+    })
+  )
+
+  server.tool("portal_info",
+    "Get detailed information about a specific portal or the currently active portal",
+    {
+      portalName: z.string().optional().describe("Portal key to get info for (default: active portal)")
+    },
+    async (params) => handleEndpoint(async () => {
+      const portalKey = params.portalName?.toLowerCase() || activePortalName
+      const token = getPortalToken(availablePortals, portalKey)
+
+      if (!token) {
+        throw new Error(`Portal '${portalKey}' not found`)
+      }
+
+      const portal = availablePortals.get(portalKey)!
+      const endpoint = '/account-info/v3/details'
+      const result = await makeApiRequest(token, endpoint, {}, 'GET', null, hubspotClientSecret)
+
+      return formatResponse({
+        portalKey,
+        displayName: portal.displayName,
+        isActive: portalKey === activePortalName,
+        accountInfo: result
+      })
+    })
+  )
 
   // OAuth Tools
   server.tool("oauth_get_authorization_url",

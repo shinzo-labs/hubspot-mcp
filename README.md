@@ -117,6 +117,46 @@ pnpm i
 \* Required unless using OAuth flow to obtain tokens
 \** Required for OAuth authentication
 
+## Multi-Portal Configuration
+
+Connect to multiple HubSpot portals by defining named portal tokens:
+
+```bash
+# Default portal (used when no portal specified)
+HUBSPOT_ACCESS_TOKEN=pat-xx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+
+# Named portals (format: HUBSPOT_PORTAL_<NAME>_TOKEN)
+HUBSPOT_PORTAL_MAIN_TOKEN=pat-xx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+HUBSPOT_PORTAL_MAIN_NAME=Main Portal
+
+HUBSPOT_PORTAL_ALLIANCE_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+HUBSPOT_PORTAL_ALLIANCE_NAME=Alliance Leasing
+```
+
+### Portal Management Tools
+
+| Tool | Description |
+|------|-------------|
+| `portal_list` | List all configured portals and see which is active |
+| `portal_switch` | Switch the active portal for subsequent API calls |
+| `portal_info` | Get detailed information about a specific portal |
+
+### Example Usage
+
+```javascript
+// List available portals
+portal_list()
+// Returns: { portals: [{ key: "main", displayName: "Main Portal" }, { key: "alliance", displayName: "Alliance Leasing" }] }
+
+// Switch to Alliance Leasing portal
+portal_switch({ portalName: "alliance" })
+
+// All subsequent API calls use Alliance Leasing portal
+crm_list_objects({ objectType: "contacts" })
+```
+
+See `templates/.env.example` for a complete configuration template.
+
 ## OAuth Setup
 
 To use OAuth authentication with HubSpot:
@@ -179,6 +219,12 @@ Access tokens expire after a few hours. Use the `oauth_refresh_token` tool to ob
 The redirect URL for OAuth is determined by the `HUBSPOT_REDIRECT_URI` environment variable, or defaults to `http://localhost:3000/oauth/callback`.
 
 ## Supported Tools
+
+### Portal Management
+
+  - `portal_list`: List all configured HubSpot portals and see which is active
+  - `portal_switch`: Switch the active portal for subsequent API calls
+  - `portal_info`: Get detailed information about a specific portal
 
 ### OAuth
 

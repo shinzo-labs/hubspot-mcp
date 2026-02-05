@@ -2,3 +2,8 @@ node_modules
 .DS_STORE
 notes.txt
 dist/
+
+# Environment files (contain secrets)
+.env
+.env.local
+.env.*.local
