@@ -207,7 +207,7 @@ async function main() {
   console.log('\n🔗 STEP 4: Batch Associate Contacts to Companies');
 
   const contactCompanyAssociations = contacts.map(c => ({
-    _from: { id: contactIdMap[c.email] },
+    from: { id: contactIdMap[c.email] },
     to: { id: companyIdMap[companies[c.company_index].name] },
     types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 1 }]
   }));
@@ -231,7 +231,7 @@ async function main() {
   console.log('\n🔗 STEP 5: Batch Associate Deals to Companies');
 
   const dealCompanyAssociations = deals.map(d => ({
-    _from: { id: dealIdMap[d.dealname] },
+    from: { id: dealIdMap[d.dealname] },
     to: { id: companyIdMap[companies[d.company_index].name] },
     types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 5 }]
   }));
@@ -255,7 +255,7 @@ async function main() {
   console.log('\n🔗 STEP 6: Batch Associate Deals to Contacts');
 
   const dealContactAssociations = deals.map(d => ({
-    _from: { id: dealIdMap[d.dealname] },
+    from: { id: dealIdMap[d.dealname] },
     to: { id: contactIdMap[contacts[d.contact_index].email] },
     types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }]
   }));
