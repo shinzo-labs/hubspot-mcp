@@ -70,7 +70,7 @@ function delay(ms = 150) {
 const industryMap = {
   "Construction": "CONSTRUCTION",
   "Healthcare": "HOSPITAL_HEALTH_CARE",
-  "Manufacturing": "INDUSTRIAL_MACHINERY",
+  "Manufacturing": "MACHINERY",
   "Mining": "MINING_METALS",
   "Logistics": "LOGISTICS_AND_SUPPLY_CHAIN",
   "Commercial Real Estate": "COMMERCIAL_REAL_ESTATE",
