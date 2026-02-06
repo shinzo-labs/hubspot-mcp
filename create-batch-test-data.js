@@ -66,7 +66,7 @@ const companies = [
   { name: "Batch Test Co Alpha", domain: "batch-alpha.test-example.com", industry: "CONSTRUCTION", annualrevenue: "500000" },
   { name: "Batch Test Co Beta", domain: "batch-beta.test-example.com", industry: "MINING_METALS", annualrevenue: "750000" },
   { name: "Batch Test Co Gamma", domain: "batch-gamma.test-example.com", industry: "HOSPITAL_HEALTH_CARE", annualrevenue: "1200000" },
-  { name: "Batch Test Co Delta", domain: "batch-delta.test-example.com", industry: "LOGISTICS_SUPPLY_CHAIN", annualrevenue: "400000" },
+  { name: "Batch Test Co Delta", domain: "batch-delta.test-example.com", industry: "LOGISTICS_AND_SUPPLY_CHAIN", annualrevenue: "400000" },
   { name: "Batch Test Co Epsilon", domain: "batch-epsilon.test-example.com", industry: "INDUSTRIAL_MACHINERY", annualrevenue: "900000" },
 ];
 
