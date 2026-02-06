@@ -72,7 +72,7 @@ const industryMap = {
   "Healthcare": "HOSPITAL_HEALTH_CARE",
   "Manufacturing": "INDUSTRIAL_MACHINERY",
   "Mining": "MINING_METALS",
-  "Logistics": "LOGISTICS_SUPPLY_CHAIN",
+  "Logistics": "LOGISTICS_AND_SUPPLY_CHAIN",
   "Commercial Real Estate": "COMMERCIAL_REAL_ESTATE",
   "Rail Transport": "RAILROAD_MANUFACTURE",
   "Agriculture": "FARMING",
