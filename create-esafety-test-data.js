@@ -26,6 +26,14 @@ async function apiRequest(accessToken, endpoint, method = 'GET', body = null) {
     options.body = JSON.stringify(body);
   }
 
+  // Log REQUEST
+  console.log('\n' + '─'.repeat(80));
+  console.log(`📤 REQUEST: ${method} ${url}`);
+  console.log('─'.repeat(80));
+  if (body) {
+    console.log('Body:', JSON.stringify(body, null, 2));
+  }
+
   const response = await fetch(url, options);
   const text = await response.text();
   let data;
@@ -34,6 +42,13 @@ async function apiRequest(accessToken, endpoint, method = 'GET', body = null) {
   } catch {
     data = text;
   }
+
+  // Log RESPONSE
+  console.log('\n' + '─'.repeat(80));
+  console.log(`📥 RESPONSE: ${response.status} ${response.statusText}`);
+  console.log('─'.repeat(80));
+  console.log('Body:', JSON.stringify(data, null, 2));
+  console.log('─'.repeat(80));
 
   return {
     ok: response.ok,
