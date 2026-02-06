@@ -48,6 +48,130 @@ function delay(ms = 150) {
 }
 
 // ============================================================
+// VALUE MAPPINGS - Convert display labels to HubSpot internal values
+// ============================================================
+
+// HubSpot's standard industry property uses specific internal values
+const industryMap = {
+  "Construction": "CONSTRUCTION",
+  "Healthcare": "HOSPITAL_HEALTH_CARE",
+  "Manufacturing": "INDUSTRIAL_MACHINERY",
+  "Mining": "MINING_METALS",
+  "Logistics": "LOGISTICS_SUPPLY_CHAIN",
+  "Commercial Real Estate": "COMMERCIAL_REAL_ESTATE",
+  "Rail Transport": "RAILROAD_MANUFACTURE",
+  "Agriculture": "FARMING",
+  "Government": "GOVERNMENT_ADMINISTRATION",
+  "Warehousing": "WAREHOUSING",
+  "Distribution": "WHOLESALE",
+  "Engineering": "MECHANICAL_OR_INDUSTRIAL_ENGINEERING",
+  "Chemical": "CHEMICALS",
+  "Transport": "TRANSPORTATION_TRUCKING_RAILROAD",
+  "Electrical": "ELECTRICAL_ELECTRONIC_MANUFACTURING",
+  "Energy": "OIL_ENERGY",
+  "Utilities": "UTILITIES",
+  "Aviation": "AIRLINES_AVIATION",
+  "Forestry": "PAPER_FOREST_PRODUCTS",
+  "Oil & Gas": "OIL_ENERGY",
+  "Property": "REAL_ESTATE",
+  "Equipment Rental": "MACHINERY",
+  "Infrastructure": "CIVIL_ENGINEERING",
+  "Food Manufacturing": "FOOD_BEVERAGES",
+  "Mining Services": "MINING_METALS",
+  "Demolition": "CONSTRUCTION",
+  "Education": "EDUCATION_MANAGEMENT",
+  "Drilling": "MINING_METALS",
+  "Port Operations": "MARITIME",
+  "Renewable Energy": "RENEWABLES_ENVIRONMENT",
+  "Commercial Property": "COMMERCIAL_REAL_ESTATE",
+  "Courier Services": "PACKAGE_FREIGHT_DELIVERY",
+  "Quarrying": "MINING_METALS",
+  "Water Treatment": "ENVIRONMENTAL_SERVICES",
+};
+
+// Lead source mapping
+const leadSourceMap = {
+  "Inbound": "inbound",
+  "Outbound": "outbound",
+  "Referral": "referral",
+  "Shopify": "shopify",
+  "Event": "event",
+};
+
+// Disqualified reason mapping
+const disqualifiedReasonMap = {
+  "No Budget": "no_budget",
+  "Wrong Fit": "wrong_fit",
+  "No Response": "no_response",
+  "Competitor": "competitor",
+  "Cancelled": "other",
+};
+
+// Deal source mapping
+const dealSourceMap = {
+  "Qualified Lead": "qualified_lead",
+  "Existing Customer": "existing_customer",
+  "Referral": "referral",
+  "Inbound Direct": "inbound_direct",
+};
+
+// Customer type mapping
+const customerTypeMap = {
+  "New Customer": "new_customer",
+  "Existing Customer": "existing_customer",
+  "Reactivation": "reactivation",
+};
+
+// Lost reason mapping
+const lostReasonMap = {
+  "Price": "price",
+  "Timing": "timing",
+  "Competitor": "competitor",
+  "No Budget": "no_budget",
+};
+
+// Competitor mapping
+const competitorMap = {
+  "Blackwoods": "blackwoods",
+  "Total Tools": "total_tools",
+  "SafetyQuip": "safetyquip",
+  "RSEA": "rsea",
+};
+
+// Tender-specific mappings
+const tenderTypeMap = {
+  "Open": "open",
+  "Selective": "selective",
+  "Panel": "panel",
+  "Standing Offer": "standing_offer",
+};
+
+const tenderPortalMap = {
+  "AusTender": "austender",
+  "TendersNSW": "tendersnsw",
+  "VendorPanel": "vendorpanel",
+  "Direct": "direct",
+};
+
+const goNoGoMap = {
+  "Go": "go",
+  "No-Go": "no_go",
+  "Pending": "pending",
+};
+
+const contractTermMap = {
+  "1 Year": "1_year",
+  "2 Years": "2_years",
+  "3 Years": "3_years",
+  "3+1+1": "3_plus_1_plus_1",
+};
+
+// Tender stage name fix (maps data values to actual pipeline stage names)
+const tenderStageNameMap = {
+  "Closed - Not Awarded": "Not Awarded",
+};
+
+// ============================================================
 // TEST DATA
 // ============================================================
 
@@ -219,7 +343,7 @@ const tenderDeals = [
 let salesPipelineId = null;
 let salesStageMap = {};
 let tenderPipelineId = null;
-let tenderStageMap = {};
+let tenderStageIdMap = {};  // Maps stage label to stage ID
 
 async function getPipelineStages(accessToken) {
   console.log('\n📋 Fetching pipeline stages...');
@@ -242,7 +366,7 @@ async function getPipelineStages(accessToken) {
     } else if (pipeline.label === 'Tender Pipeline') {
       tenderPipelineId = pipeline.id;
       for (const stage of pipeline.stages) {
-        tenderStageMap[stage.label] = stage.id;
+        tenderStageIdMap[stage.label] = stage.id;
         console.log(`    - ${stage.label}: ${stage.id}`);
       }
     }
@@ -281,11 +405,14 @@ async function main() {
   console.log('\n🏢 Creating Companies...');
   let companyCount = 0;
   for (const company of companies) {
+    // Map industry to HubSpot internal value
+    const hubspotIndustry = industryMap[company.industry] || company.industry;
+
     const result = await apiRequest(accessToken, '/crm/v3/objects/companies', 'POST', {
       properties: {
         name: company.name,
         domain: company.domain,
-        industry: company.industry,
+        industry: hubspotIndustry,
         annualrevenue: company.annualrevenue.toString(),
       }
     });
@@ -314,6 +441,9 @@ async function main() {
   console.log('\n👤 Creating Contacts...');
   let contactCount = 0;
   for (const contact of contacts) {
+    // Map lead_source to HubSpot internal value
+    const hubspotLeadSource = leadSourceMap[contact.lead_source] || contact.lead_source.toLowerCase();
+
     const properties = {
       firstname: contact.firstname,
       lastname: contact.lastname,
@@ -321,13 +451,14 @@ async function main() {
       phone: contact.phone,
       jobtitle: contact.jobtitle,
       company: contact.company,
-      lead_status: contact.lead_status,
-      lead_source: contact.lead_source,
+      // Note: lead_status removed - not a valid contact property
+      lead_source: hubspotLeadSource,
       follow_up_count: contact.follow_up_count.toString(),
     };
 
     if (contact.disqualified_reason) {
-      properties.disqualified_reason = contact.disqualified_reason;
+      // Map disqualified_reason to HubSpot internal value
+      properties.disqualified_reason = disqualifiedReasonMap[contact.disqualified_reason] || contact.disqualified_reason.toLowerCase().replace(/ /g, '_');
     }
 
     const result = await apiRequest(accessToken, '/crm/v3/objects/contacts', 'POST', { properties });
@@ -363,20 +494,24 @@ async function main() {
       continue;
     }
 
+    // Map values to HubSpot internal format
+    const hubspotDealSource = dealSourceMap[deal.deal_source] || deal.deal_source.toLowerCase().replace(/ /g, '_');
+    const hubspotCustomerType = customerTypeMap[deal.customer_type] || deal.customer_type.toLowerCase().replace(/ /g, '_');
+
     const properties = {
       dealname: deal.dealname,
       amount: deal.amount.toString(),
       pipeline: salesPipelineId,
       dealstage: stageId,
-      deal_source: deal.deal_source,
-      customer_type: deal.customer_type,
+      deal_source: hubspotDealSource,
+      customer_type: hubspotCustomerType,
     };
 
     if (deal.quote_number) properties.quote_number = deal.quote_number;
     if (deal.quote_sent_date) properties.quote_sent_date = deal.quote_sent_date;
     if (deal.closedate) properties.closedate = deal.closedate;
-    if (deal.lost_reason) properties.lost_reason = deal.lost_reason;
-    if (deal.competitor) properties.competitor = deal.competitor;
+    if (deal.lost_reason) properties.lost_reason = lostReasonMap[deal.lost_reason] || deal.lost_reason.toLowerCase();
+    if (deal.competitor) properties.competitor = competitorMap[deal.competitor] || deal.competitor.toLowerCase().replace(/ /g, '_');
     if (deal.odoo_sales_order_id) properties.odoo_sales_order_id = deal.odoo_sales_order_id;
 
     const result = await apiRequest(accessToken, '/crm/v3/objects/deals', 'POST', { properties });
@@ -403,28 +538,37 @@ async function main() {
   console.log('\n📋 Creating Tender Deals...');
   let tenderCount = 0;
   for (const deal of tenderDeals) {
-    const stageId = tenderStageMap[deal.dealstage];
+    // Fix stage name if needed (e.g., "Closed - Not Awarded" -> "Not Awarded")
+    const stageName = tenderStageNameMap[deal.dealstage] || deal.dealstage;
+    const stageId = tenderStageIdMap[stageName];
     if (!stageId) {
-      console.log(`  ✗ ${deal.dealname}: Unknown stage "${deal.dealstage}"`);
+      console.log(`  ✗ ${deal.dealname}: Unknown stage "${deal.dealstage}" (mapped to "${stageName}")`);
       continue;
     }
+
+    // Map values to HubSpot internal format
+    const hubspotDealSource = dealSourceMap[deal.deal_source] || deal.deal_source.toLowerCase().replace(/ /g, '_');
+    const hubspotTenderPortal = tenderPortalMap[deal.tender_portal] || deal.tender_portal.toLowerCase();
+    const hubspotGoNoGo = goNoGoMap[deal.go_no_go_decision] || deal.go_no_go_decision.toLowerCase();
+    const hubspotTenderType = tenderTypeMap[deal.tender_type] || deal.tender_type.toLowerCase().replace(/ /g, '_');
+    const hubspotContractTerm = contractTermMap[deal.contract_term] || deal.contract_term.toLowerCase().replace(/ /g, '_');
 
     const properties = {
       dealname: deal.dealname,
       amount: deal.amount.toString(),
       pipeline: tenderPipelineId,
       dealstage: stageId,
-      deal_source: deal.deal_source,
+      deal_source: hubspotDealSource,
       tender_reference: deal.tender_reference,
       tender_close_date: deal.tender_close_date,
-      tender_portal: deal.tender_portal,
-      go_no_go_decision: deal.go_no_go_decision,
-      tender_type: deal.tender_type,
+      tender_portal: hubspotTenderPortal,
+      go_no_go_decision: hubspotGoNoGo,
+      tender_type: hubspotTenderType,
       contract_value_annual: deal.contract_value_annual.toString(),
-      contract_term: deal.contract_term,
+      contract_term: hubspotContractTerm,
     };
 
-    if (deal.competitor) properties.competitor = deal.competitor;
+    if (deal.competitor) properties.competitor = competitorMap[deal.competitor] || deal.competitor.toLowerCase();
     if (deal.debrief_notes) properties.debrief_notes = deal.debrief_notes;
 
     const result = await apiRequest(accessToken, '/crm/v3/objects/deals', 'POST', { properties });
