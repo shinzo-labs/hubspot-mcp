@@ -126,8 +126,8 @@ Connect to multiple HubSpot portals by defining named portal tokens:
 HUBSPOT_ACCESS_TOKEN=pat-xx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 
 # Named portals (format: HUBSPOT_PORTAL_<NAME>_TOKEN)
-HUBSPOT_PORTAL_MAIN_TOKEN=pat-xx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-HUBSPOT_PORTAL_MAIN_NAME=Main Portal
+HUBSPOT_PORTAL_VISIBL_TOKEN=pat-xx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+HUBSPOT_PORTAL_VISIBL_NAME=Visibl
 
 HUBSPOT_PORTAL_ALLIANCE_TOKEN=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 HUBSPOT_PORTAL_ALLIANCE_NAME=Alliance Leasing
@@ -146,12 +146,12 @@ HUBSPOT_PORTAL_ALLIANCE_NAME=Alliance Leasing
 ```javascript
 // List available portals
 portal_list()
-// Returns: { portals: [{ key: "main", displayName: "Main Portal" }, { key: "alliance", displayName: "Alliance Leasing" }] }
+// Returns: { portals: [{ key: "visibl", displayName: "Visibl" }, { key: "alliance", displayName: "Alliance Leasing" }] }
 
-// Switch to Alliance Leasing portal
-portal_switch({ portalName: "alliance" })
+// Switch to Visibl portal
+portal_switch({ portalName: "visibl" })
 
-// All subsequent API calls use Alliance Leasing portal
+// All subsequent API calls use Visibl portal
 crm_list_objects({ objectType: "contacts" })
 ```
 
