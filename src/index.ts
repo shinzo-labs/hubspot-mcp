@@ -2449,7 +2449,7 @@ function createServer({ config }: { config?: any } = {}) {
           propertyName: z.string(),
           operator: z.enum(['EQ', 'NEQ', 'LT', 'LTE', 'GT', 'GTE', 'BETWEEN', 'IN', 'NOT_IN', 'HAS_PROPERTY', 'NOT_HAS_PROPERTY', 'CONTAINS_TOKEN', 'NOT_CONTAINS_TOKEN']),
           value: z.any().optional(),
-          values: z.array(z.any()).optional()
+          values: z.array(z.string()).optional()
         }))
       })),
     },
